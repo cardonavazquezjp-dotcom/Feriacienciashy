@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MercadoLibre - Punto de Venta</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #FFE600 0%, #FFEB3B 100%);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #000;
+            text-decoration: none;
+        }
+
+        .search-bar {
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-bar button {
+            padding: 0.75rem 1.5rem;
+            background-color: #3483fa;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .search-bar button:hover {
+            background-color: #2968d3;
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: #000;
+            transition: transform 0.2s;
+        }
+
+        .cart-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #d32f2f;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            display: flex;
+            gap: 2rem;
+        }
+
+        /* Sidebar de filtros */
+        .sidebar {
+            width: 250px;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 1rem;
+            color: #000;
+            font-size: 1.1rem;
+        }
+
+        .filter-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .filter-group label:hover {
+            color: #FFE600;
+        }
+
+        .filter-group input[type="radio"] {
+            cursor: pointer;
+        }
+
+        /* Grid de productos */
+        .main-content {
+            flex: 1;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            overflow: hidden;
+        }
+
+        .product-info {
+            padding: 1rem;
+        }
+
+        .product-category {
+            font-size: 0.75rem;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #000;
+            line-height: 1.3;
+            min-height: 2.6rem;
+        }
+
+        .product-price {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #FFE600;
+            margin-bottom: 0.75rem;
+        }
+
+        .product-rating {
+            font-size: 0.85rem;
+            color: #ffc107;
+            margin-bottom: 1rem;
+        }
+
+        .product-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background-color: #3483fa;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2968d3;
+        }
+
+        .btn-secondary {
+            background-color: #FFE600;
+            color: #000;
+        }
+
+        .btn-secondary:hover {
+            background-color: #FFD700;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.2s;
+        }
+
+        .close-modal:hover {
+            color: #000;
+        }
+
+        .product-detail {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .product-detail-image {
+            flex: 1;
+            min-width: 250px;
+            height: 350px;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+        }
+
+        .product-detail-info {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .product-detail-info h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-detail-info .price {
+            font-size: 2rem;
+            color: #FFE600;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .product-detail-info .description {
+            color: #666;
+            line-height: 1.6;
+            margin: 1rem 0;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .quantity-selector button {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        .quantity-selector button:hover {
+            background-color: #f5f5f5;
+        }
+
+        .quantity-selector input {
+            width: 60px;
+            text-align: center;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        /* Carrito */
+        .cart-sidebar {
+            display: none;
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 350px;
+            height: 100vh;
+            background: white;
+            box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
+            z-index: 999;
+            overflow-y: auto;
+            animation: slideInRight 0.3s;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .cart-sidebar.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-header {
+            padding: 1.5rem;
+            background-color: #FFE600;
+            color: #000;
+            font-weight: bold;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-close {
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: transform 0.2s;
+        }
+
+        .cart-close:hover {
+            transform: scale(1.2);
+        }
+
+        .cart-items {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            background-color: #f5f5f5;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .cart-item-price {
+            color: #FFE600;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .cart-item-quantity {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .cart-item-quantity button {
+            width: 24px;
+            height: 24px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 3px;
+            font-size: 0.85rem;
+        }
+
+        .cart-item-remove {
+            align-self: flex-start;
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            padding: 0.5rem 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background-color 0.2s;
+        }
+
+        .cart-item-remove:hover {
+            background-color: #b71c1c;
+        }
+
+        .cart-empty {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #999;
+        }
+
+        .cart-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #ddd;
+            background-color: #f9f9f9;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .cart-total-value {
+            color: #FFE600;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 1rem;
+            background-color: #3483fa;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .checkout-btn:hover {
+            background-color: #2968d3;
+        }
+
+        .checkout-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* No results */
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 8px;
+            color: #999;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: static;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+
+            .cart-sidebar {
+                width: 100%;
+            }
+
+            .header-content {
+                flex-direction: column;
+            }
+
+            .search-bar {
+                width: 100%;
+            }
+
+            .product-detail {
+                flex-direction: column;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .product-detail-image {
+                height: 250px;
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <a href="#" class="logo">🏪 MercadoLibre</a>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="¿Qué estás buscando?">
+                <button onclick="buscar()">Buscar</button>
+            </div>
+            <div class="cart-icon" onclick="toggleCart()">
+                🛒
+                <span class="cart-count" id="cartCount">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor principal -->
+    <div class="container">
+        <!-- Sidebar de filtros -->
+        <aside class="sidebar">
+            <h3>Filtrar por Categoría</h3>
+            <div class="filter-group">
+                <label>
+                    <input type="radio" name="categoria" value="todas" checked onchange="filtrarPorCategoria('todas')">
+                    Todas las categorías
+                </label>
+                <label>
+                    <input type="radio" name="categoria" value="Electrónica" onchange="filtrarPorCategoria('Electrónica')">
+                    🔌 Electrónica
+                </label>
+                <label>
+                    <input type="radio" name="categoria" value="Ropa" onchange="filtrarPorCategoria('Ropa')">
+                    👕 Ropa
+                </label>
+                <label>
+                    <input type="radio" name="categoria" value="Hogar" onchange="filtrarPorCategoria('Hogar')">
+                    🏠 Hogar
+                </label>
+                <label>
+                    <input type="radio" name="categoria" value="Deportes" onchange="filtrarPorCategoria('Deportes')">
+                    ⚽ Deportes
+                </label>
+                <label>
+                    <input type="radio" name="categoria" value="Libros" onchange="filtrarPorCategoria('Libros')">
+                    📚 Libros
+                </label>
+            </div>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="main-content">
+            <div id="productsContainer" class="products-grid"></div>
+            <div id="noResults" class="no-results" style="display: none;">
+                <p>No se encontraron productos que coincidan con tu búsqueda.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal de detalle del producto -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="cerrarModal()">&times;</span>
+            <div id="productDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- Carrito lateral -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <span>Carrito de Compras</span>
+            <span class="cart-close" onclick="toggleCart()">✕</span>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <div class="cart-empty">Tu carrito está vacío</div>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span class="cart-total-value">$0.00</span>
+            </div>
+            <button class="checkout-btn" onclick="comprar()">Comprar Ahora</button>
+        </div>
+    </div>
+
+    <script>
+        // Datos de productos
+        const productos = [
+            {
+                id: 1,
+                nombre: "Auriculares Inalámbricos",
+                precio: 89.99,
+                categoria: "Electrónica",
+                descripcion: "Auriculares de alta calidad con cancelación de ruido activa, batería de 30 horas.",
+                emoji: "🎧",
+                rating: 4.8
+            },
+            {
+                id: 2,
+                nombre: "Camiseta Premium",
+                precio: 24.99,
+                categoria: "Ropa",
+                descripcion: "Camiseta 100% algodón, disponible en múltiples colores, talla M a XL.",
+                emoji: "👕",
+                rating: 4.5
+            },
+            {
+                id: 3,
+                nombre: "Lámpara LED Inteligente",
+                precio: 45.99,
+                categoria: "Hogar",
+                descripcion: "Lámpara RGB inteligente, controlable por app, 16 millones de colores.",
+                emoji: "💡",
+                rating: 4.6
+            },
+            {
+                id: 4,
+                nombre: "Pelota de Fútbol",
+                precio: 32.50,
+                categoria: "Deportes",
+                descripcion: "Pelota profesional de fútbol, cuero sintético de calidad, tamaño 5.",
+                emoji: "⚽",
+                rating: 4.7
+            },
+            {
+                id: 5,
+                nombre: "El Quijote - Edición Especial",
+                precio: 28.99,
+                categoria: "Libros",
+                descripcion: "Novela clásica de Miguel de Cervantes, edición rústica de bolsillo.",
+                emoji: "📚",
+                rating: 4.9
+            },
+            {
+                id: 6,
+                nombre: "Cargador Rápido 65W",
+                precio: 34.99,
+                categoria: "Electrónica",
+                descripcion: "Cargador USB-C rápido, compatible con múltiples dispositivos.",
+                emoji: "🔌",
+                rating: 4.7
+            },
+            {
+                id: 7,
+                nombre: "Pantalón Jeans Clásico",
+                precio: 45.00,
+                categoria: "Ropa",
+                descripcion: "Pantalón jeans azul oscuro, corte clásico, talla 28-42.",
+                emoji: "👖",
+                rating: 4.4
+            },
+            {
+                id: 8,
+                nombre: "Almohada Ergonómica",
+                precio: 39.99,
+                categoria: "Hogar",
+                descripcion: "Almohada de espuma viscoelástica, ergonómica, 70x40cm.",
+                emoji: "🛏️",
+                rating: 4.8
+            }
+        ];
+
+        // Carrito
+        let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+        let categoriaSeleccionada = 'todas';
+        let terminoBusqueda = '';
+
+        // Funciones
+        function renderizarProductos() {
+            const container = document.getElementById('productsContainer');
+            const noResults = document.getElementById('noResults');
+            
+            let productosFiltrados = productos.filter(p => {
+                const cumpleCategoria = categoriaSeleccionada === 'todas' || p.categoria === categoriaSeleccionada;
+                const cumpleBusqueda = p.nombre.toLowerCase().includes(terminoBusqueda.toLowerCase()) ||
+                                      p.descripcion.toLowerCase().includes(terminoBusqueda.toLowerCase());
+                return cumpleCategoria && cumpleBusqueda;
+            });
+
+            container.innerHTML = '';
+
+            if (productosFiltrados.length === 0) {
+                noResults.style.display = 'block';
+                return;
+            }
+
+            noResults.style.display = 'none';
+
+            productosFiltrados.forEach(producto => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-image">${producto.emoji}</div>
+                    <div class="product-info">
+                        <div class="product-category">${producto.categoria}</div>
+                        <div class="product-name">${producto.nombre}</div>
+                        <div class="product-price">$${producto.precio.toFixed(2)}</div>
+                        <div class="product-rating">⭐ ${producto.rating} (${Math.floor(Math.random() * 100) + 50} opiniones)</div>
+                        <div class="product-buttons">
+                            <button class="btn btn-secondary btn-small" onclick="agregarAlCarrito(${producto.id})">Agregar al carrito</button>
+                            <button class="btn btn-primary btn-small" onclick="abrirDetalle(${producto.id})">Detalles</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filtrarPorCategoria(categoria) {
+            categoriaSeleccionada = categoria;
+            renderizarProductos();
+        }
+
+        function buscar() {
+            terminoBusqueda = document.getElementById('searchInput').value;
+            renderizarProductos();
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            terminoBusqueda = e.target.value;
+            renderizarProductos();
+        });
+
+        function abrirDetalle(id) {
+            const producto = productos.find(p => p.id === id);
+            const modal = document.getElementById('productModal');
+            const content = document.getElementById('productDetailContent');
+
+            content.innerHTML = `
+                <h2>${producto.nombre}</h2>
+                <div class="product-detail">
+                    <div class="product-detail-image">${producto.emoji}</div>
+                    <div class="product-detail-info">
+                        <div class="price">$${producto.precio.toFixed(2)}</div>
+                        <div class="product-rating">⭐ ${producto.rating} (${Math.floor(Math.random() * 100) + 50} opiniones)</div>
+                        <p class="description">${producto.descripcion}</p>
+                        <div class="quantity-selector">
+                            <label for="cantidad">Cantidad:</label>
+                            <button onclick="disminuirCantidad()">−</button>
+                            <input type="number" id="cantidad" value="1" min="1" max="10">
+                            <button onclick="aumentarCantidad()">+</button>
+                        </div>
+                        <button class="btn btn-primary" onclick="agregarAlCarritoDesdeDetalle(${id})" style="width: 100%; margin-top: 1rem;">Agregar al carrito</button>
+                        <button class="btn btn-secondary" onclick="comprarAhora(${id})" style="width: 100%; margin-top: 0.5rem;">Comprar Ahora</button>
+                    </div>
+                </div>
+            `;
+
+            modal.style.display = 'block';
+        }
+
+        function cerrarModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        function aumentarCantidad() {
+            const input = document.getElementById('cantidad');
+            if (input.value < 10) input.value = parseInt(input.value) + 1;
+        }
+
+        function disminuirCantidad() {
+            const input = document.getElementById('cantidad');
+            if (input.value > 1) input.value = parseInt(input.value) - 1;
+        }
+
+        function agregarAlCarritoDesdeDetalle(id) {
+            const cantidad = parseInt(document.getElementById('cantidad').value);
+            for (let i = 0; i < cantidad; i++) {
+                agregarAlCarrito(id);
+            }
+            cerrarModal();
+        }
+
+        function agregarAlCarrito(id) {
+            const producto = productos.find(p => p.id === id);
+            const itemCarrito = carrito.find(item => item.id === id);
+
+            if (itemCarrito) {
+                itemCarrito.cantidad += 1;
+            } else {
+                carrito.push({
+                    ...producto,
+                    cantidad: 1
+                });
+            }
+
+            guardarCarrito();
+            actualizarCarrito();
+            mostrarNotificacion('Producto agregado al carrito');
+        }
+
+        function actualizarCarrito() {
+            const cartItems = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const totalElement = document.querySelector('.cart-total-value');
+
+            cartCount.textContent = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+
+            if (carrito.length === 0) {
+                cartItems.innerHTML = '<div class="cart-empty">Tu carrito está vacío</div>';
+                totalElement.textContent = '$0.00';
+                return;
+            }
+
+            cartItems.innerHTML = carrito.map(item => `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.nombre}</div>
+                        <div class="cart-item-price">$${item.precio.toFixed(2)}</div>
+                        <div class="cart-item-quantity">
+                            <button onclick="disminuirDelCarrito(${item.id})">−</button>
+                            <span>${item.cantidad}</span>
+                            <button onclick="aumentarDelCarrito(${item.id})">+</button>
+                        </div>
+                    </div>
+                    <button class="cart-item-remove" onclick="eliminarDelCarrito(${item.id})">✕</button>
+                </div>
+            `).join('');
+
+            const total = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+            totalElement.textContent = `$${total.toFixed(2)}`;
+        }
+
+        function aumentarDelCarrito(id) {
+            const item = carrito.find(item => item.id === id);
+            if (item && item.cantidad < 10) {
+                item.cantidad += 1;
+                guardarCarrito();
+                actualizarCarrito();
+            }
+        }
+
+        function disminuirDelCarrito(id) {
+            const item = carrito.find(item => item.id === id);
+            if (item && item.cantidad > 1) {
+                item.cantidad -= 1;
+                guardarCarrito();
+                actualizarCarrito();
+            }
+        }
+
+        function eliminarDelCarrito(id) {
+            carrito = carrito.filter(item => item.id !== id);
+            guardarCarrito();
+            actualizarCarrito();
+            mostrarNotificacion('Producto eliminado del carrito');
+        }
+
+        function guardarCarrito() {
+            localStorage.setItem('carrito', JSON.stringify(carrito));
+        }
+
+        function toggleCart() {
+            document.getElementById('cartSidebar').classList.toggle('active');
+        }
+
+        function comprar() {
+            if (carrito.length === 0) {
+                alert('Tu carrito está vacío');
+                return;
+            }
+
+            const total = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+            alert(`¡Compra realizada!\n\nTotal: $${total.toFixed(2)}\n\nGracias por tu compra en MercadoLibre. Tu pedido ha sido confirmado.`);
+            carrito = [];
+            guardarCarrito();
+            actualizarCarrito();
+            toggleCart();
+        }
+
+        function comprarAhora(id) {
+            agregarAlCarrito(id);
+            toggleCart();
+            comprar();
+        }
+
+        function mostrarNotificacion(mensaje) {
+            // Simple notificación en consola
+            console.log(mensaje);
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const modal = document.getElementById('productModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Inicializar
+        renderizarProductos();
+        actualizarCarrito();
+    </script>
+</body>
+</html>
